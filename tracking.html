@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SITTA - Tracking Pengiriman</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root { --bg-dark: #1a1f2b; --sidebar-color: #242b3d; --accent-purple: #818cf8; --card-dark: #2d3548; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-dark); color: white; margin: 0; display: flex; }
+        .sidebar { width: 250px; background: var(--sidebar-color); height: 100vh; padding: 20px; box-sizing: border-box; position: fixed; }
+        .logo { font-size: 24px; font-weight: bold; margin-bottom: 40px; }
+        .logo span { color: var(--accent-purple); }
+        .nav-item { display: flex; align-items: center; padding: 12px; text-decoration: none; color: #94a3b8; margin-bottom: 10px; border-radius: 8px; }
+        .nav-item.active { background: linear-gradient(90deg, #6366f1, #a855f7); color: white; }
+        .nav-item i { margin-right: 10px; }
+        .main-content { margin-left: 250px; flex: 1; padding: 40px; }
+        .card-search { background: var(--card-dark); padding: 30px; border-radius: 20px; }
+        .input-group { display: flex; gap: 10px; margin-top: 20px; }
+        input { flex: 1; background: #1a1f2b; border: 1px solid #3f485e; padding: 15px; border-radius: 10px; color: white; }
+        .btn-cari { background: linear-gradient(90deg, #6366f1, #a855f7); border: none; padding: 0 25px; border-radius: 10px; color: white; cursor: pointer; font-weight: bold; }
+        
+        #resultArea { display: none; margin-top: 30px; border-radius: 15px; overflow: hidden; }
+        .header-result { background: #2563eb; padding: 20px; }
+        .timeline-container { background: white; color: #333; padding: 30px; }
+        .timeline { border-left: 2px solid #fbbf24; padding-left: 20px; list-style: none; padding-top: 10px; }
+        .timeline-item { margin-bottom: 25px; position: relative; }
+        .timeline-item::before { content: ''; width: 12px; height: 12px; background: #fbbf24; border-radius: 50%; position: absolute; left: -27px; top: 5px; }
+        .status-time { font-size: 12px; color: #999; float: right; }
+        .status-text { font-weight: bold; font-size: 14px; margin: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">SIT<span>TA</span></div>
+        <a href="dashboard.html" class="nav-item">
+    <i class="fas fa-home"></i> Dashboard Utama
+</a>
+        <a href="stok.html" class="nav-item"><i class="fas fa-book"></i> Informasi Bahan Ajar</a>
+        <a href="tracking.html" class="nav-item active"><i class="fas fa-truck"></i> Tracking Pengiriman</a>
+    </div>
+
+    <div class="main-content">
+        <div class="card-search">
+            <h3>Lacak Delivery Order</h3>
+            <div class="input-group">
+                <input type="text" id="inputDO" placeholder="Masukkan Nomor DO (Contoh: 2023001234)">
+                <button type="button" class="btn-cari" onclick="lacakPaket()">Cari Sekarang</button>
+            </div>
+        </div>
+
+        <div id="resultArea">
+    <div class="header-result">
+        <div style="display: flex; justify-content: space-between;">
+            <span id="resNama" style="font-weight: bold; font-size: 18px;"></span>
+            <span id="resTanggal" style="font-size: 12px;"></span>
+        </div>
+        
+        <div id="resDO" style="margin-top: 8px; font-size: 16px; font-weight: 500;"></div>
+        
+        <div style="display: flex; gap: 20px; margin-top: 10px; font-size: 13px; opacity: 0.9;">
+            <span><i class="fas fa-box"></i> Paket: <b id="resPaket"></b></span>
+            <span><i class="fas fa-receipt"></i> Total: <b id="resTotal"></b></span>
+        </div>
+
+        <div id="resAlamat" style="font-size: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.2);"></div>
+    </div>
+    
+    <div class="timeline-container">
+        <h4 style="margin-top:0">Perjalanan Paket</h4>
+        <div id="timelineList" class="timeline"></div>
+    </div>
+</div>
+
+    
+    <script src="data.js"></script>
+    <script>
+    function lacakPaket() {
+        const noDO = document.getElementById('inputDO').value.trim();
+        const resultArea = document.getElementById('resultArea');
+        const timelineList = document.getElementById('timelineList');
+
+        if (!noDO) {
+            alert("Isi dulu nomor DO-nya!");
+            return;
+        }
+
+        const dataKetemu = dataTracking[noDO];
+
+        if (dataKetemu) {
+            resultArea.style.display = 'block';
+            
+            document.getElementById('resNama').innerText = dataKetemu.nama;
+            document.getElementById('resDO').innerText = "DO: " + dataKetemu.nomorDO + " (" + dataKetemu.ekspedisi + ")";
+            document.getElementById('resAlamat').innerText = "Status: " + dataKetemu.status;
+            document.getElementById('resTanggal').innerText = dataKetemu.tanggalKirim;
+            
+            document.getElementById('resPaket').innerText = dataKetemu.paket;
+            document.getElementById('resTotal').innerText = dataKetemu.total;
+
+            timelineList.innerHTML = "";
+            dataKetemu.perjalanan.forEach(h => {
+                const item = `
+                    <div class="timeline-item">
+                        <span class="status-time">${h.waktu}</span>
+                        <p class="status-text">${h.keterangan}</p>
+                    </div>
+                `;
+                timelineList.innerHTML += item;
+            });
+        } else {
+            alert("Nomor DO tidak terdaftar!");
+            resultArea.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

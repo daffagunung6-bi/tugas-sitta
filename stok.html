@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Inventori Bahan Ajar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">SIT<span style="color:#818cf8">TA</span><br>PREMIUM</div>
+        
+        <a href="dashboard.html" class="nav-item">
+            <i class="fas fa-home"></i> <span>Dashboard Utama</span>
+        </a>
+        <a href="stok.html" class="nav-item active">
+            <i class="fas fa-book"></i> <span>Informasi Bahan Ajar</span>
+        </a>
+        <a href="tracking.html" class="nav-item">
+            <i class="fas fa-truck"></i> <span>Tracking Pengiriman</span>
+        </a>
+
+        <p class="sidebar-label">Laporan Analitik</p>
+        
+        <a href="monitoring.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> <span>Monitoring Progress DO</span>
+        </a>
+
+        <a href="rekap.html" class="nav-item">
+            <i class="fas fa-file-alt"></i> <span>Rekap Bahan Ajar</span>
+        </a>
+
+        <a href="histori.html" class="nav-item">
+            <i class="fas fa-history"></i> <span>Histori Transaksi</span>
+        </a>
+
+        <div class="logout-container">
+            <a href="index.html" class="nav-item logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="greeting-wrapper">
+                <h3 id="greetingText" style="font-weight: 600; margin: 0; color: white;">Memuat...</h3>
+                <p id="liveClock" style="color: #818cf8; font-weight: bold; margin: 0; font-size: 14px;"></p>
+            </div>
+            <div class="user-profile" id="userProfileArea" style="display: flex; align-items: center; color: white;">
+            </div>
+        </div>
+
+        <div class="header-section">
+            <div>
+                <h1 class="page-title">Inventori Bahan Ajar</h1>
+                <p class="page-subtitle">Kelola dan pantau ketersediaan stok buku Universitas Terbuka.</p>
+            </div>
+            <button class="btn-add" onclick="bukaModal()"><i class="fas fa-plus"></i> Tambah Data Baru</button>
+        </div>
+
+        <div id="modalTambah" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; justify-content:center; align-items:center;">
+            <div style="background:#1e2532; padding:30px; border-radius:15px; width:450px; color:white; border: 1px solid #2d3748;">
+                <h3 style="margin-bottom: 20px;">🚀 Tambah Bahan Ajar</h3>
+                <div style="display: grid; gap: 12px;">
+                    <input type="text" id="inputLokasi" placeholder="Kode Lokasi">
+                    <input type="text" id="inputKode" placeholder="Kode Barang">
+                    <input type="text" id="inputNama" placeholder="Nama Barang">
+                    <input type="text" id="inputCover" placeholder="URL Cover Gambar">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="inputEdisi" placeholder="Edisi" style="flex:1">
+                        <input type="number" id="inputStok" placeholder="Stok" style="flex:1">
+                    </div>
+                    <select id="inputJenis" style="width:100%; background:#0f172a; border:1px solid #334155; color:white; padding:10px; border-radius:5px;">
+                        <option value="BMP">BMP</option>
+                        <option value="NON-BMP">NON-BMP</option>
+                    </select>
+                    <button onclick="simpanDataBaru()" style="background:#818cf8; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer;">Simpan Data</button>
+                    <button onclick="tutupModal()" style="background:transparent; color:#94a3b8; border:none; cursor:pointer;">Batal</button>
+                </div>
+            </div>
+        </div>
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>COVER</th>
+                        <th>LOKASI</th>
+                        <th>KODE</th>
+                        <th>NAMA</th>
+                        <th>JENIS</th>
+                        <th>EDISI</th>
+                        <th>STOK</th>
+                        <th>AKSI</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+
+    <script>
+        function updateHeader() {
+            const nama = localStorage.getItem('namaUser') || "Admin SITTA";
+            const inisial = nama.charAt(0).toUpperCase();
+            const now = new Date();
+            const hours = now.getHours();
+            
+            let ucapan = "Malam";
+            if (hours >= 5 && hours < 11) ucapan = "Pagi";
+            else if (hours >= 11 && hours < 15) ucapan = "Siang";
+            else if (hours >= 15 && hours < 18) ucapan = "Sore";
+
+            document.getElementById('greetingText').innerText = `Selamat ${ucapan}, ${nama}!`;
+            
+            document.getElementById('liveClock').innerText = `Jam Digital: ${now.toLocaleTimeString('id-ID')}`;
+
+            document.getElementById('userProfileArea').innerHTML = `
+                <span style="background:#818cf8; color:white; padding:4px 10px; border-radius:50%; margin-right:10px; font-weight:bold;">${inisial}</span>
+                <span>${nama}</span>
+            `;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            if(!tbody) return;
+            tbody.innerHTML = "";
+            
+            dataBahanAjar.forEach((item, index) => {
+                const pathGambar = item.cover ? item.cover : `img/${item.kodeBarang}.jpg`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${pathGambar}" class="table-img" onerror="this.src='https://via.placeholder.com/45x60'"></td>
+                        <td>${item.kodeLokasi}</td>
+                        <td>${item.kodeBarang}</td>
+                        <td>${item.namaBarang}</td>
+                        <td>${item.jenisBarang}</td>
+                        <td>${item.edisi}</td>
+                        <td>${item.stok}</td>
+                        <td>
+                            <button class="btn-delete" onclick="hapusData(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function bukaModal() { document.getElementById('modalTambah').style.display = 'flex'; }
+        function tutupModal() { document.getElementById('modalTambah').style.display = 'none'; }
+
+        function simpanDataBaru() {
+            const data = {
+                kodeLokasi: document.getElementById('inputLokasi').value,
+                kodeBarang: document.getElementById('inputKode').value,
+                namaBarang: document.getElementById('inputNama').value,
+                jenisBarang: document.getElementById('inputJenis').value,
+                edisi: document.getElementById('inputEdisi').value,
+                stok: parseInt(document.getElementById('inputStok').value) || 0,
+                cover: document.getElementById('inputCover').value
+            };
+            if(!data.kodeBarang || !data.namaBarang) return alert("Isi minimal Kode dan Nama!");
+            dataBahanAjar.push(data);
+            renderTable();
+            tutupModal();
+        }
+
+        function hapusData(index) {
+            if(confirm("Yakin mau hapus data ini, Bro?")) {
+                dataBahanAjar.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        window.onload = function() {
+            updateHeader();
+            renderTable();
+            setInterval(updateHeader, 1000); 
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA PREMIUM - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">SIT<span style="color:#818cf8">TA</span><br>PREMIUM</div>
+        
+        <a href="dashboard.html" class="nav-item active">
+            <i class="fas fa-home"></i> <span>Dashboard Utama</span>
+        </a>
+        <a href="stok.html" class="nav-item">
+            <i class="fas fa-book"></i> <span>Informasi Bahan Ajar</span>
+        </a>
+        <a href="tracking.html" class="nav-item">
+            <i class="fas fa-truck"></i> <span>Tracking Pengiriman</span>
+        </a>
+
+        <p class="sidebar-label">Laporan Analitik</p>
+        
+        <a href="monitoring.html" class="nav-item">
+            <i class="fas fa-chart-line"></i> <span>Monitoring Progress</span>
+        </a>
+
+        <a href="rekap.html" class="nav-item">
+            <i class="fas fa-file-alt"></i> <span>Rekap Bahan Ajar</span>
+        </a>
+
+        <a href="histori.html" class="nav-item">
+            <i class="fas fa-history"></i> <span>Histori Transaksi</span>
+        </a>
+
+        <div class="logout-container">
+            <a href="index.html" class="nav-item logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="greeting-wrapper">
+                <h3 id="greetingText" style="font-weight: 600; margin: 0;">Memuat...</h3>
+                <p id="liveClock" style="color: #818cf8; font-weight: bold; margin: 0; font-size: 14px;"></p>
+            </div>
+            <div class="user-profile" id="userProfileArea"></div>
+</div>
+
+        <h1 style="font-size: 48px; margin-bottom: 5px;"></h1>
+        <p style="color: #94a3b8; margin-bottom: 40px;"></p>
+
+        <div class="stats-grid">
+            <div class="stats-card">
+                <div class="icon-box" style="color: #818cf8;">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="stats-info">
+                    <h2>574</h2>
+                    <p>Total Judul Buku</p>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <div class="icon-box" style="color: #f59e0b;">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <div class="stats-info">
+                    <h2>72,500</h2>
+                    <p>Total Stok (Eks)</p>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <div class="icon-box" style="color: #10b981;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stats-info">
+                    <h2>890</h2>
+                    <p>Selesai Dikirim</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateDisplay() {
+    const now = new Date();
+    const hours = now.getHours();
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    
+    const namaLogin = localStorage.getItem('namaUser') || "User";
+    const inisial = namaLogin.charAt(0).toUpperCase();
+
+    let greeting = "";
+    if (hours >= 5 && hours < 11) greeting = `Selamat Pagi, ${namaLogin}!`;
+    else if (hours >= 11 && hours < 15) greeting = `Selamat Siang, ${namaLogin}!`;
+    else if (hours >= 15 && hours < 18) greeting = `Selamat Sore, ${namaLogin}!`;
+    else greeting = `Selamat Malam, ${namaLogin}!`;
+
+    document.getElementById('greetingText').innerText = greeting;
+    document.getElementById('liveClock').innerText = `Jam Digital: ${hours}:${minutes}:${seconds}`;
+    
+    const profileArea = document.getElementById('userProfileArea');
+    if(profileArea) {
+        profileArea.innerHTML = `
+            <span style="background:#818cf8; color:white; padding:2px 8px; border-radius:50%; margin-right:10px; font-weight:bold;">${inisial}</span>
+            ${namaLogin}
+        `;
+    }
+}
+
+setInterval(updateDisplay, 1000);
+updateDisplay();
+    </script>
+</body>
+</html>
